@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Registration Form</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f3;
+    padding: 20px;
+}
+
+form {
+    width: 350px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 6px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0;
+}
+
+button {
+    cursor: pointer;
+}
+
+#colorBox {
+    width: 350px;
+    height: 30px;          /* reduced height */
+    background: #ccc;
+    margin-top: 8px;
+    text-align: center;
+    line-height: 30px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+table {
+    margin-top: 15px;
+    width: 100%;
+    background: #fff;
+    border-collapse: collapse;
+}
+
+table, th, td {
+    border: 1px solid black;
+    padding: 6px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Registration Form </h2>
+
+<form id="regForm">
+    <input type="hidden" id="editIndex">
+
+    <input type="text" id="username" placeholder="Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <select id="course">
+        <option>B.Sc IT</option>
+        <option>BCA</option>
+        <option>B.Com</option>
+    </select>
+
+    <button type="submit">Save</button>
+</form>
+
+<div id="colorBox">Waiting for Event...</div>
+
+<table>
+<thead>
+<tr>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Course</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<script>
+const form = document.getElementById("regForm");
+const box = document.getElementById("colorBox");
+
+const username = document.getElementById("username");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const course = document.getElementById("course");
+
+let users = JSON.parse(localStorage.getItem("users")) || [];
+
+/* ---------- EVENT COLOR CHANGE ---------- */
+username.onmouseover = () => box.style.background = "orange";
+username.onmouseout  = () => box.style.background = "yellow";
+
+email.onkeydown = () => box.style.background = "lightblue";
+email.onkeyup   = () => box.style.background = "blue";
+
+password.onfocus = () => box.style.background = "pink";
+password.onblur  = () => box.style.background = "gray";
+
+course.onclick = () => box.style.background = "red";
+
+/* ---------- CREATE & UPDATE ---------- */
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const user = {
+        name: username.value,
+        email: email.value,
+        password: password.value,
+        course: course.value
+    };
+
+    const editIndex = document.getElementById("editIndex").value;
+
+    if (editIndex === "") {
+        users.push(user);                 // CREATE
+        box.innerText = "User Added";
+        box.style.background = "green";
+    } else {
+        users[editIndex] = user;          // UPDATE
+        box.innerText = "User Updated";
+        box.style.background = "purple";
+        document.getElementById("editIndex").value = "";
+    }
+
+    localStorage.setItem("users", JSON.stringify(users));
+    form.reset();
+    displayUsers();
+});
+
+/* ---------- READ ---------- */
+function displayUsers() {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    users.forEach((u, index) => {
+        tbody.innerHTML += `
+        <tr>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td>${u.course}</td>
+            <td>
+                <button onclick="editUser(${index})">Edit</button>
+                <button onclick="deleteUser(${index})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+/* ---------- UPDATE ---------- */
+function editUser(index) {
+    const u = users[index];
+    username.value = u.name;
+    email.value = u.email;
+    password.value = u.password;
+    course.value = u.course;
+    document.getElementById("editIndex").value = index;
+
+    box.style.background = "orange";
+    box.innerText = "Edit Mode";
+}
+
+/* ---------- DELETE ---------- */
+function deleteUser(index) {
+    users.splice(index, 1);
+    localStorage.setItem("users", JSON.stringify(users));
+    displayUsers();
+
+    box.style.background = "red";
+    box.innerText = "User Deleted";
+}
+
+displayUsers();
+</script>
+
+</body>
+</html>
